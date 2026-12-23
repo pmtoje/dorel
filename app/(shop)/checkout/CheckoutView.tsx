@@ -6,15 +6,16 @@ import { useCart } from "@/lib/cart";
 import { priceCart } from "@/lib/pricing";
 import { naira } from "@/lib/format";
 import { store, type ShippingZoneId } from "@/store.config";
+import type { Product } from "@/lib/products";
 
-export default function Checkout() {
+export default function CheckoutView({ catalogue }: { catalogue: Product[] }) {
   const { lines, ready } = useCart();
   const [zone, setZone] = useState<ShippingZoneId>("lagos");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (!ready) return <div className="container section" />;
 
-  const { items, subtotal, shipping, total } = priceCart(lines, zone);
+  const { items, subtotal, shipping, total } = priceCart(lines, zone, catalogue);
   if (!items.length)
     return (
       <div className="container section center">

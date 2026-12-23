@@ -1,4 +1,5 @@
-const BASE = "https://api.paystack.co";
+// PAYSTACK_API_BASE is only for local testing against a mock server.
+const BASE = process.env.PAYSTACK_API_BASE || "https://api.paystack.co";
 
 export async function paystack<T = unknown>(path: string, init?: RequestInit): Promise<{ status: boolean; message: string; data: T }> {
   const key = process.env.PAYSTACK_SECRET_KEY;

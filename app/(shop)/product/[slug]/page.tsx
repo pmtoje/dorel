@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { store } from "@/store.config";
-import { categories, getProduct, products } from "@/lib/products";
+import { categories } from "@/lib/products";
+import { getProductBySlug, listProducts } from "@/lib/catalog";
 import { naira } from "@/lib/format";
 import ProductArt from "@/components/ProductArt";
 import ProductCard from "@/components/ProductCard";
@@ -10,20 +11,16 @@ import AddToCart from "@/components/AddToCart";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
-
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const p = getProduct((await params).slug);
+  const p = await getProductBySlug((await params).slug);
   return p ? { title: p.name, description: p.description } : {};
 }
 
 export default async function ProductPage({ params }: Params) {
-  const product = getProduct((await params).slug);
+  const product = await getProductBySlug((await params).slug);
   if (!product) notFound();
   const cat = categories.find((c) => c.id === product.category)!;
-  const related = products.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
+  const related = (await listProducts({ category: product.category })).filter((p) => p.slug !== product.slug).slice(0, 4);
   const ask = encodeURIComponent(`Hi ${store.name}, I have a question about "${product.name}".`);
 
   return (
@@ -32,7 +29,17 @@ export default async function ProductPage({ params }: Params) {
         <Link href="/shop">Shop</Link> / <Link href={`/shop?category=${cat.id}`}>{cat.label}</Link> / {product.name}
       </p>
       <div className="pdp">
-        <ProductArt product={product} className="pdp-art" />
+        <div className="pdp-gallery">
+          <ProductArt product={product} className="pdp-art" />
+          {(product.images?.length ?? 0) > 1 && (
+            <div className="thumbs">
+              {product.images!.slice(1).map((src) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={src} src={src} alt={product.name} />
+              ))}
+            </div>
+          )}
+        </div>
         <div className="pdp-info">
           <h1>{product.name}</h1>
           <p className="price big">

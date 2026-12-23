@@ -1,9 +1,10 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
+import { confirmPayment } from "@/lib/orders";
 
 /**
  * Paystack webhook — set this URL in Paystack: https://<your-domain>/api/paystack/webhook
- * Hook your order handling (email, Google Sheet, database, etc.) in where marked below.
+ * Marks orders as paid even if the customer closes the browser before returning to the site.
  */
 export async function POST(req: Request) {
   const key = process.env.PAYSTACK_SECRET_KEY;
@@ -16,10 +17,9 @@ export async function POST(req: Request) {
   if (!valid) return NextResponse.json({ ok: false }, { status: 401 });
 
   const event = JSON.parse(raw);
-  if (event.event === "charge.success") {
-    const d = event.data;
-    // TODO: save the order / notify the shop here.
-    console.log("[order paid]", d.reference, d.amount / 100, d.customer?.email, JSON.stringify(d.metadata?.items ?? []));
+  if (event.event === "charge.success" && typeof event.data?.reference === "string") {
+    // Re-check with Paystack rather than trusting the webhook body alone.
+    await confirmPayment(event.data.reference).catch((e) => console.error("[webhook]", e));
   }
   return NextResponse.json({ ok: true });
 }

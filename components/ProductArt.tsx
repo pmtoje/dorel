@@ -1,10 +1,11 @@
 import type { Product } from "@/lib/products";
 
-/** Generated fabric-style artwork used until real product photos are added (set `image` on a product). */
+/** Generated fabric-style artwork used until real product photos are added (upload photos in the admin). */
 export default function ProductArt({ product, className }: { product: Product; className?: string }) {
-  if (product.image) {
+  const photo = product.images?.[0];
+  if (photo) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={product.image} alt={product.name} className={className} style={{ objectFit: "cover" }} />;
+    return <img src={photo} alt={product.name} className={className} style={{ objectFit: "cover" }} />;
   }
   const [a, b, c = b] = product.colors;
   const id = `p-${product.slug}`;

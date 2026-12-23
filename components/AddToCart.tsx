@@ -11,6 +11,12 @@ export default function AddToCart({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const needsSize = !!product.sizes?.length;
+  if (product.inStock === false)
+    return (
+      <div className="buy">
+        <button className="btn primary wide" disabled>Sold out</button>
+      </div>
+    );
 
   return (
     <div className="buy">

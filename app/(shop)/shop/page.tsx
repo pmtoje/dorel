@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { categories, products, type Category } from "@/lib/products";
+import { categories } from "@/lib/products";
+import { listProducts } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
 
 export const metadata: Metadata = { title: "Shop" };
@@ -10,7 +11,7 @@ type Search = { category?: string; sort?: string; q?: string };
 export default async function Shop({ searchParams }: { searchParams: Promise<Search> }) {
   const { category, sort, q } = await searchParams;
   const cat = categories.find((c) => c.id === category);
-  let list = products.filter((p) => !cat || p.category === (cat.id as Category));
+  let list = await listProducts({ category: cat?.id });
   if (q) {
     const term = q.toLowerCase();
     list = list.filter((p) => (p.name + " " + p.description).toLowerCase().includes(term));

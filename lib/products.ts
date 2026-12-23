@@ -1,6 +1,9 @@
+export const PATTERNS = ["waves", "dots", "diamonds", "stripes", "lace", "plain"] as const;
+
 export type Category = "women" | "men" | "fabrics" | "accessories";
 
 export type Product = {
+  id?: number;
   slug: string;
   name: string;
   category: Category;
@@ -10,7 +13,8 @@ export type Product = {
   sizes?: string[];
   colors: string[]; // hex values used for the product art and swatches
   pattern: "waves" | "dots" | "diamonds" | "stripes" | "lace" | "plain";
-  image?: string; // optional real photo URL; replaces the generated art when set
+  images?: string[]; // photo URLs; the first one replaces the generated art
+  inStock?: boolean; // false = sold out
   description: string;
   details: string[];
   isNew?: boolean;
@@ -27,7 +31,8 @@ export const categories: { id: Category; label: string; blurb: string }[] = [
 const DRESS = ["XS", "S", "M", "L", "XL", "XXL"];
 const MEN = ["S", "M", "L", "XL", "XXL", "3XL"];
 
-export const products: Product[] = [
+/** Sample catalogue, loaded into the database the first time the store starts. */
+export const seedProducts: Product[] = [
   {
     slug: "amaka-wrap-dress",
     name: "Amaka Ankara Wrap Dress",
@@ -193,6 +198,3 @@ export const products: Product[] = [
   },
 ];
 
-export function getProduct(slug: string) {
-  return products.find((p) => p.slug === slug);
-}

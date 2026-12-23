@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { store } from "@/store.config";
-import { categories, products } from "@/lib/products";
+import { categories } from "@/lib/products";
+import { listProducts } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
 import ProductArt from "@/components/ProductArt";
 
-export default function Home() {
+export default async function Home() {
+  const products = await listProducts();
   const featured = products.filter((p) => p.featured);
   const fabrics = products.filter((p) => p.category === "fabrics");
   return (
@@ -32,10 +34,10 @@ export default function Home() {
         <h2>Shop by category</h2>
         <div className="cats">
           {categories.map((c) => {
-            const sample = products.find((p) => p.category === c.id)!;
+            const sample = products.find((p) => p.category === c.id);
             return (
               <Link key={c.id} href={`/shop?category=${c.id}`} className="cat">
-                <ProductArt product={sample} className="cat-art" />
+                {sample ? <ProductArt product={sample} className="cat-art" /> : <div className="cat-art" />}
                 <div>
                   <h3>{c.label}</h3>
                   <p>{c.blurb}</p>

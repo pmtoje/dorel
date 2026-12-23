@@ -6,11 +6,12 @@ import { priceCart } from "@/lib/pricing";
 import { naira } from "@/lib/format";
 import { store } from "@/store.config";
 import ProductArt from "@/components/ProductArt";
+import type { Product } from "@/lib/products";
 
-export default function CartPage() {
+export default function CartView({ catalogue }: { catalogue: Product[] }) {
   const { lines, setQty, remove, ready } = useCart();
   if (!ready) return <div className="container section" />;
-  const { items, subtotal } = priceCart(lines, "lagos");
+  const { items, subtotal } = priceCart(lines, "lagos", catalogue);
 
   if (!items.length)
     return (

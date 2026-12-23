@@ -8,7 +8,7 @@ export default function ProductCard({ product }: { product: Product }) {
     <Link href={`/product/${product.slug}`} className="card">
       <div className="card-media">
         <ProductArt product={product} className="art" />
-        {product.compareAt ? <span className="badge sale">Sale</span> : product.isNew ? <span className="badge">New</span> : null}
+        {product.inStock === false ? <span className="badge out">Sold out</span> : product.compareAt ? <span className="badge sale">Sale</span> : product.isNew ? <span className="badge">New</span> : null}
       </div>
       <div className="card-body">
         <h3>{product.name}</h3>
